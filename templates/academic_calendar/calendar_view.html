@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Academic Calendar | {{ portal_name }}{% endblock %}
+{% block page_heading %}Academic Calendar{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold mb-0">{{ month_name }} {{ year }}</h4>
+      <small class="text-muted">Official Examination Cell &amp; Institutional Academic Schedule</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="?year={{ prev_year }}&month={{ prev_month }}&category={{ selected_category }}&view={{ view_mode }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-left"></i> Prev</a>
+      <a href="?year={{ today.year }}&month={{ today.month }}&category={{ selected_category }}&view={{ view_mode }}" class="btn btn-outline-secondary btn-sm">Today</a>
+      <a href="?year={{ next_year }}&month={{ next_month }}&category={{ selected_category }}&view={{ view_mode }}" class="btn btn-outline-secondary btn-sm">Next <i class="bi bi-chevron-right"></i></a>
+      <a href="?year={{ year }}&month={{ month }}&category={{ selected_category }}&view={% if view_mode == 'month' %}list{% else %}month{% endif %}" class="btn btn-outline-primary btn-sm">
+        {% if view_mode == 'month' %}<i class="bi bi-list-ul me-1"></i>List View{% else %}<i class="bi bi-calendar3 me-1"></i>Month View{% endif %}
+      </a>
+      {% if user.is_authenticated and user.is_exam_staff %}
+      <a href="{% url 'calendar:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Event</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <input type="hidden" name="view" value="{{ view_mode }}">
+    <div class="col-md-5"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search calendar events..."></div>
+    <div class="col-md-5">
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for code, label in categories %}<option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Filter</button></div>
+  </form>
+
+  {% if view_mode == 'month' %}
+  <div class="table-responsive">
+    <table class="table table-bordered calendar-grid mb-0">
+      <thead class="table-light text-center">
+        <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+      </thead>
+      <tbody>
+        {% for week in weeks %}
+        <tr>
+          {% for day in week %}
+          <td class="{% if not day.in_month %}bg-light text-muted{% endif %} {% if day.date == today %}border-primary border-2{% endif %}">
+            <div class="small fw-semibold mb-1">{{ day.date.day }}</div>
+            {% for ev in day.events %}
+              <span class="calendar-event-pill badge-soft-primary" title="{{ ev.title }} ({{ ev.get_category_display }})">
+                {{ ev.title }}
+              </span>
+            {% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+<div class="portal-card p-4">
+  <h5 class="fw-bold mb-3">All Academic Events</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Scope</th><th>Details</th>{% if user.is_authenticated and user.is_exam_staff %}<th>Action</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td class="text-nowrap fw-medium">
+            {{ ev.start_date|date:"d M Y" }}
+            {% if ev.end_date %} &ndash; {{ ev.end_date|date:"d M Y" }}{% endif %}
+          </td>
+          <td class="fw-semibold">{{ ev.title }}</td>
+          <td><span class="badge badge-soft-info">{{ ev.get_category_display }}</span></td>
+          <td class="small text-muted">{{ ev.course.code|default:"All Courses" }}</td>
+          <td class="small text-muted">{{ ev.description|truncatewords:16 }}</td>
+          {% if user.is_authenticated and user.is_exam_staff %}
+          <td><a href="{% url 'calendar:edit' ev.pk %}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No academic calendar events found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

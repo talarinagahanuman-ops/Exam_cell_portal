@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Profile | {{ portal_name }}{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="portal-card p-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="kpi-icon badge-soft-primary fs-3"><i class="bi bi-person-badge"></i></div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h5>
+          <span class="badge badge-soft-info">{{ user.get_role_display }}</span>
+        </div>
+      </div>
+      {% if student_profile %}
+      <hr>
+      <dl class="row small mb-0">
+        <dt class="col-5 text-muted">Student ID</dt><dd class="col-7 fw-semibold">{{ student_profile.student_id }}</dd>
+        <dt class="col-5 text-muted">Course</dt><dd class="col-7">{{ student_profile.course.name }}</dd>
+        <dt class="col-5 text-muted">Department</dt><dd class="col-7">{{ student_profile.department }}</dd>
+        <dt class="col-5 text-muted">Semester</dt><dd class="col-7">{{ student_profile.semester.name }} (Section {{ student_profile.section }})</dd>
+        <dt class="col-5 text-muted">Academic Year</dt><dd class="col-7">{{ student_profile.academic_year }}</dd>
+        <dt class="col-5 text-muted">Phone</dt><dd class="col-7">{{ student_profile.masked_phone }}</dd>
+        <dt class="col-5 text-muted">Status</dt><dd class="col-7"><span class="badge badge-soft-success">{{ student_profile.get_status_display }}</span></dd>
+      </dl>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="portal-card p-4">
+      <h5 class="fw-bold mb-3">Account Settings</h5>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">Change Password</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

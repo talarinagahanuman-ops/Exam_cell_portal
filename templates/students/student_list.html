@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Students | {{ portal_name }}{% endblock %}
+{% block page_heading %}Student Directory{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h5 class="fw-bold mb-0">Registered Students</h5>
+    <a href="{% url 'students:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>Add Student</a>
+  </div>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Student ID, name, department..."></div>
+    <div class="col-md-3">
+      <select name="course" class="form-select form-select-sm">
+        <option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c.id }}" {% if selected_course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if selected_semester == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-sm w-100">Filter</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Student ID</th><th>Name</th><th>Course</th><th>Semester</th><th>Section</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for st in page_obj %}
+        <tr>
+          <td class="fw-bold text-primary">{{ st.student_id }}</td>
+          <td>{{ st.full_name }}</td>
+          <td>{{ st.course.code }}</td>
+          <td>{{ st.semester.name }}</td>
+          <td>{{ st.section }}</td>
+          <td><span class="badge {% if st.status == 'ACTIVE' %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{{ st.get_status_display }}</span></td>
+          <td class="text-nowrap">
+            <a href="{% url 'students:detail' st.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+            <a href="{% url 'students:edit' st.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

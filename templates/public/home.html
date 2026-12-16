@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Home | {{ portal_name }}{% endblock %}
+{% block page_heading %}Public Examination Portal{% endblock %}
+
+{% block content %}
+<div class="hero-banner p-4 p-md-5 mb-4 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-white text-primary fw-semibold mb-3 px-3 py-2 rounded-pill">
+        <i class="bi bi-shield-check me-1"></i>Official Examination Cell Portal
+      </span>
+      <h1 class="display-6 fw-bold mb-3">Centralized Examination Schedules, Results, Fees &amp; AI Assistance</h1>
+      <p class="lead text-white-50 mb-4">
+        Access verified examination timetables, semester notifications, official regulations, fee statuses, and instant answers grounded in authoritative institutional records.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'core:dashboard_redirect' %}" class="btn btn-light btn-lg fw-semibold px-4">
+            <i class="bi bi-speedometer2 me-2"></i>Open My Dashboard
+          </a>
+          <a href="{% url 'chatbot:chat' %}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-robot me-2"></i>Ask Exam Assistant
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-light btn-lg fw-semibold px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Student &amp; Staff Login
+          </a>
+          <a href="{% url 'calendar:list' %}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-calendar3 me-2"></i>Academic Calendar
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block text-center">
+      <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25">
+        <i class="bi bi-robot display-3 text-info"></i>
+        <h5 class="mt-3 fw-semibold">AI Exam Assistant (RAG)</h5>
+        <p class="small text-white-50 mb-0">
+          Verified answers for exam dates, fees, revaluation rules, and official circulars.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="portal-card portal-card-hover p-4 h-100">
+      <div class="kpi-icon badge-soft-primary mb-3"><i class="bi bi-calendar2-week"></i></div>
+      <h5 class="fw-bold">Live Exam Timetables</h5>
+      <p class="text-muted small mb-0">Filter by course, semester, subject, or date and download or print official schedules instantly.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="portal-card portal-card-hover p-4 h-100">
+      <div class="kpi-icon badge-soft-success mb-3"><i class="bi bi-award"></i></div>
+      <h5 class="fw-bold">Verified Results &amp; GPA</h5>
+      <p class="text-muted small mb-0">View published semester transcripts with automated SGPA, CGPA, grade points, and backlog tracking.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="portal-card portal-card-hover p-4 h-100">
+      <div class="kpi-icon badge-soft-info mb-3"><i class="bi bi-file-earmark-check"></i></div>
+      <h5 class="fw-bold">Official Circulars &amp; Rules</h5>
+      <p class="text-muted small mb-0">Download approved PDF regulations, hall ticket guidelines, and revaluation procedures securely.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="portal-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-megaphone text-primary me-2"></i>Important Notifications</h5>
+        <a href="{% url 'notifications:list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      {% if public_notifications %}
+        <div class="list-group list-group-flush">
+          {% for n in public_notifications %}
+          <a href="{% url 'notifications:detail' n.pk %}" class="list-group-item list-group-item-action px-0 py-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-semibold text-dark">{{ n.title }}</div>
+                <div class="small text-muted mt-1">{{ n.description|truncatewords:20 }}</div>
+              </div>
+              <span class="badge {% if n.priority == 'URGENT' or n.priority == 'HIGH' %}badge-soft-danger{% else %}badge-soft-primary{% endif %}">
+                {{ n.get_category_display }}
+              </span>
+            </div>
+            <div class="small text-muted mt-1"><i class="bi bi-clock me-1"></i>{{ n.published_date|date:"d M Y" }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No public announcements right now.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="portal-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event text-primary me-2"></i>Upcoming Calendar</h5>
+        <a href="{% url 'calendar:list' %}" class="btn btn-sm btn-outline-primary">Full Calendar</a>
+      </div>
+      {% if upcoming_events %}
+        <div class="list-group list-group-flush">
+          {% for ev in upcoming_events %}
+          <div class="list-group-item px-0 py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">{{ ev.title }}</span>
+              <span class="badge badge-soft-info">{{ ev.start_date|date:"d M Y" }}</span>
+            </div>
+            <small class="text-muted">{{ ev.get_category_display }}</small>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No upcoming events scheduled.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

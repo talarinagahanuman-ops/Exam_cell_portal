@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}About Examination Cell | {{ portal_name }}{% endblock %}
+{% block page_heading %}About Examination Cell{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4 p-md-5">
+  <h2 class="fw-bold mb-3">Office of the Controller of Examinations</h2>
+  <p class="text-muted lead">
+    The Examination Cell manages end-to-end academic evaluation, scheduling, examination fee administration, result publication, and official credential verification for {{ institution_name }}.
+  </p>
+  <hr class="my-4">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <h5 class="fw-semibold"><i class="bi bi-check2-circle text-primary me-2"></i>Core Responsibilities</h5>
+      <ul class="text-muted">
+        <li>Conducting Regular, Supplementary, Internal, and Practical examinations fairly and transparently.</li>
+        <li>Publishing official semester timetables and seating arrangements.</li>
+        <li>Processing grade sheets, SGPA/CGPA computation, and revaluation requests.</li>
+        <li>Maintaining strict privacy, auditability, and security of all student records.</li>
+      </ul>
+    </div>
+    <div class="col-md-6">
+      <h5 class="fw-semibold"><i class="bi bi-clock-history text-primary me-2"></i>Office Hours &amp; Help Desk</h5>
+      <p class="text-muted mb-1"><strong>Monday – Friday:</strong> 9:30 AM to 5:00 PM</p>
+      <p class="text-muted mb-1"><strong>Saturday:</strong> 9:30 AM to 1:00 PM</p>
+      <p class="text-muted mb-0"><strong>Location:</strong> Administrative Block, 2nd Floor, Room 201</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | {{ portal_name }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="portal-card p-4">
+      <h5 class="fw-bold mb-3">{{ title }}</h5>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save Semester</button>
+        <a href="{% url 'semesters:list' %}" class="btn btn-light border">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

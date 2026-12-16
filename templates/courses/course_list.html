@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Courses | {{ portal_name }}{% endblock %}
+{% block page_heading %}Course Management{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Academic Courses</h5>
+    {% if user.is_admin_role %}<a href="{% url 'courses:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Course</a>{% endif %}
+  </div>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-10"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search courses..."></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-sm w-100">Search</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Code</th><th>Course Name</th><th>Department</th><th>Duration</th><th>Students</th><th>Subjects</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td class="fw-bold text-primary">{{ c.code }}</td>
+          <td class="fw-semibold">{{ c.name }}</td>
+          <td>{{ c.department }}</td>
+          <td>{{ c.duration_years }} yrs ({{ c.total_semesters }} sems)</td>
+          <td>{{ c.student_count }}</td>
+          <td>{{ c.subject_count }}</td>
+          <td><span class="badge {% if c.status == 'ACTIVE' %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{{ c.get_status_display }}</span></td>
+          <td>{% if user.is_admin_role %}<a href="{% url 'courses:edit' c.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

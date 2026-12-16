@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Manage Results | {{ portal_name }}{% endblock %}
+{% block page_heading %}Examination Results Management{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h5 class="fw-bold mb-0">Student Examination Results</h5>
+    <a href="{% url 'results:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Result</a>
+  </div>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search Student ID, name, subject..."></div>
+    <div class="col-md-3">
+      <select name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if selected_semester == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Publication States</option>
+        {% for code, label in pub_statuses %}<option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-sm w-100">Filter</button></div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Student</th><th>Semester</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Result</th><th>Publication</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for r in page_obj %}
+        <tr>
+          <td><div class="fw-semibold">{{ r.student.student_id }}</div><small class="text-muted">{{ r.student.full_name }}</small></td>
+          <td>{{ r.semester.name }}</td>
+          <td>{{ r.subject.code }} — {{ r.subject.name }}</td>
+          <td>{{ r.marks }}/{{ r.maximum_marks }}</td>
+          <td><span class="badge badge-soft-primary">{{ r.grade }}</span></td>
+          <td><span class="badge {% if r.result_status == 'PASS' %}badge-soft-success{% else %}badge-soft-danger{% endif %}">{{ r.get_result_status_display }}</span></td>
+          <td><span class="badge {% if r.publication_status == 'PUBLISHED' %}badge-soft-success{% elif r.publication_status == 'DRAFT' %}badge-soft-warning{% else %}badge-soft-secondary{% endif %}">{{ r.get_publication_status_display }}</span></td>
+          <td class="text-nowrap">
+            <a href="{% url 'results:edit' r.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            {% if r.publication_status != 'PUBLISHED' %}
+            <form method="post" action="{% url 'results:publish' r.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-success" data-confirm="Publish result for {{ r.student.student_id }}?">Publish</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No results found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

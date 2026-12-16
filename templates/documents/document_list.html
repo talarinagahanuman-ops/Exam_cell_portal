@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Official Documents | {{ portal_name }}{% endblock %}
+{% block page_heading %}Official Examination Documents{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h5 class="fw-bold mb-0">Approved Institutional Documents &amp; Circulars</h5>
+      <small class="text-muted">Indexed securely for download and AI Examination Assistant retrieval.</small>
+    </div>
+    {% if user.is_exam_staff %}
+    <a href="{% url 'documents:upload' %}" class="btn btn-primary btn-sm"><i class="bi bi-upload me-1"></i>Upload Document</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search document title or description..."></div>
+    <div class="col-md-4">
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for code, label in categories %}<option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Filter</button></div>
+  </form>
+
+  <div class="row g-3">
+    {% for doc in page_obj %}
+    <div class="col-md-6 col-xl-4">
+      <div class="portal-card portal-card-hover p-3 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge badge-soft-primary">{{ doc.get_category_display }}</span>
+            <span class="badge badge-soft-secondary">v{{ doc.version }}</span>
+          </div>
+          <h6 class="fw-bold mb-1"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>{{ doc.title }}</h6>
+          <p class="small text-muted mb-2">{{ doc.description|truncatewords:22 }}</p>
+        </div>
+        <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+          <small class="text-muted">{{ doc.uploaded_date|date:"d M Y" }}</small>
+          <div class="d-flex gap-1">
+            <a href="{% url 'documents:download' doc.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>Download</a>
+            {% if user.is_exam_staff %}
+            <a href="{% url 'documents:edit' doc.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-4">No official documents found.</div>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

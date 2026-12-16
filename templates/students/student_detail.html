@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ student.student_id }} | {{ portal_name }}{% endblock %}
+{% block page_heading %}Student Profile: {{ student.student_id }}{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold mb-0">{{ student.full_name }}</h4>
+      <span class="text-muted">{{ student.student_id }} &bull; {{ student.course.name }}</span>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'results:student_transcript' student.pk %}" class="btn btn-outline-primary btn-sm">View Results</a>
+      {% if user.is_exam_staff %}
+      <a href="{% url 'students:edit' student.pk %}" class="btn btn-primary btn-sm">Edit Student</a>
+      {% endif %}
+    </div>
+  </div>
+  <hr>
+  <div class="row g-3 small">
+    <div class="col-md-4"><span class="text-muted d-block">Department</span><strong>{{ student.department }}</strong></div>
+    <div class="col-md-4"><span class="text-muted d-block">Semester &amp; Section</span><strong>{{ student.semester.name }} (Sec {{ student.section }})</strong></div>
+    <div class="col-md-4"><span class="text-muted d-block">Academic Year</span><strong>{{ student.academic_year }} (Admitted {{ student.admission_year }})</strong></div>
+    <div class="col-md-4"><span class="text-muted d-block">Institutional Email</span><strong>{{ student.email }}</strong></div>
+    <div class="col-md-4"><span class="text-muted d-block">Phone (Protected)</span><strong>{{ student.masked_phone }}</strong></div>
+    <div class="col-md-4"><span class="text-muted d-block">Status</span><span class="badge badge-soft-success">{{ student.get_status_display }}</span></div>
+  </div>
+</div>
+{% endblock %}

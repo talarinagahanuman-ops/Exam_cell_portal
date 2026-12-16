@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Chatbot Knowledge | {{ portal_name }}{% endblock %}
+{% block page_heading %}Chatbot Knowledge &amp; RAG Index{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="portal-card p-4 mb-4">
+      <h5 class="fw-bold mb-2">RAG Document Vector Index</h5>
+      <p class="text-muted small">Re-extract text and rebuild chunk embeddings for all published PDF and text documents.</p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="reindex" value="1" class="btn btn-primary w-100">
+          <i class="bi bi-arrow-repeat me-1"></i>Re-index All Official Documents
+        </button>
+      </form>
+    </div>
+
+    <div class="portal-card p-4">
+      <h5 class="fw-bold mb-3">Add Official FAQ Entry</h5>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save FAQ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="portal-card p-4">
+      <h5 class="fw-bold mb-3">Curated Examination FAQs</h5>
+      <div class="list-group list-group-flush">
+        {% for faq in faqs %}
+        <div class="list-group-item px-0">
+          <div class="d-flex justify-content-between">
+            <strong class="small">{{ faq.question }}</strong>
+            <span class="badge {% if faq.is_published %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{{ faq.category }}</span>
+          </div>
+          <p class="small text-muted mb-0 mt-1">{{ faq.answer }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No FAQs added yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

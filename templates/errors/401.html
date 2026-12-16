@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}401 Unauthorized | {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-5 text-center my-5">
+  <h1 class="display-4 fw-bold text-warning">401</h1>
+  <h4 class="fw-bold">Authentication Required</h4>
+  <p class="text-muted">Please sign in with valid institutional credentials to access this resource.</p>
+  <a href="{% url 'accounts:login' %}" class="btn btn-primary">Sign In</a>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Exam Timetable | {{ portal_name }}{% endblock %}
+{% block page_heading %}Examination Timetable{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h5 class="fw-bold mb-0">Official Examination Timetable</h5>
+      <small class="text-muted">Search, filter, print, or export scheduled examinations.</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'exams:timetable_csv' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-download me-1"></i>Download CSV
+      </a>
+      <a href="{% url 'exams:timetable_print' %}?{{ request.GET.urlencode }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-printer me-1"></i>Print View
+      </a>
+      {% if user.is_exam_staff %}
+      <a href="{% url 'exams:create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Schedule Exam
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+      <input type="search" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Search subject, code, room...">
+    </div>
+    {% if user.is_exam_staff %}
+    <div class="col-md-2">
+      <select name="course" class="form-select form-select-sm">
+        <option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c.id }}" {% if filters.course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if filters.semester == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-2">
+      <select name="subject" class="form-select form-select-sm">
+        <option value="">All Subjects</option>
+        {% for sub in subjects %}<option value="{{ sub.id }}" {% if filters.subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="date" value="{{ filters.date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Course / Sem</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Room &amp; Block</th>
+          <th>Type</th>
+          <th>Status</th>
+          {% if user.is_exam_staff %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ex in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ ex.subject.name }}</div>
+            <small class="text-muted">{{ ex.subject.code }} &bull; {{ ex.exam_id }}</small>
+          </td>
+          <td>{{ ex.course.code }} &bull; {{ ex.semester.name }}</td>
+          <td class="fw-medium">{{ ex.exam_date|date:"d M Y" }}</td>
+          <td>{{ ex.start_time|time:"g:i A" }} – {{ ex.end_time|time:"g:i A" }}</td>
+          <td><span class="badge badge-soft-secondary">{{ ex.room }}</span> <small class="text-muted d-block">{{ ex.building }}</small></td>
+          <td><span class="badge badge-soft-primary">{{ ex.get_exam_type_display }}</span></td>
+          <td>
+            <span class="badge {% if ex.status == 'SCHEDULED' %}badge-soft-success{% elif ex.status == 'POSTPONED' %}badge-soft-warning{% else %}badge-soft-danger{% endif %}">
+              {{ ex.get_status_display }}
+            </span>
+            {% if not ex.is_published %}<span class="badge badge-soft-secondary d-block mt-1">Unpublished</span>{% endif %}
+          </td>
+          {% if user.is_exam_staff %}
+          <td class="text-nowrap">
+            <a href="{% url 'exams:edit' ex.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form method="post" action="{% url 'exams:toggle_publish' ex.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary">
+                {% if ex.is_published %}Unpublish{% else %}Publish{% endif %}
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No scheduled examinations match your criteria.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

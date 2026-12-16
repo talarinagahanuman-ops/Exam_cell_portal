@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Examination Fees | {{ portal_name }}{% endblock %}
+{% block page_heading %}Examination Fees{% endblock %}
+
+{% block content %}
+{% if summary %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="portal-card p-3"><div class="small text-muted">Total Fee</div><div class="fs-3 fw-bold">₹{{ summary.total_fee }}</div></div></div>
+  <div class="col-md-4"><div class="portal-card p-3"><div class="small text-muted">Paid Amount</div><div class="fs-3 fw-bold text-success">₹{{ summary.total_paid }}</div></div></div>
+  <div class="col-md-4"><div class="portal-card p-3"><div class="small text-muted">Pending Amount</div><div class="fs-3 fw-bold text-warning">₹{{ summary.total_pending }}</div></div></div>
+</div>
+
+<div class="portal-card p-4">
+  <h5 class="fw-bold mb-3">Fee Ledger — {{ student.student_id }}</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Semester</th><th>Fee Type</th><th>Total</th><th>Paid</th><th>Pending</th><th>Due Date</th><th>Status</th><th>Receipt / Txn ID</th></tr></thead>
+      <tbody>
+        {% for f in summary.fees %}
+        <tr>
+          <td>{{ f.semester.name }}</td>
+          <td class="fw-semibold">{{ f.get_fee_type_display }}</td>
+          <td>₹{{ f.amount }}</td>
+          <td class="text-success">₹{{ f.paid_amount }}</td>
+          <td class="fw-semibold">₹{{ f.pending_amount }}</td>
+          <td>{{ f.due_date|date:"d M Y" }}</td>
+          <td>
+            <span class="badge {% if f.payment_status == 'PAID' %}badge-soft-success{% elif f.payment_status == 'OVERDUE' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+              {{ f.get_payment_status_display }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ f.transaction_id|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No fee records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="portal-card p-4"><p class="text-muted mb-0">No fee profile available.</p></div>
+{% endif %}
+{% endblock %}

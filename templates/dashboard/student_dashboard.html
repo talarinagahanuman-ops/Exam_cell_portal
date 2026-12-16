@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | {{ portal_name }}{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+{% if not student %}
+<div class="portal-card p-4">
+  <h5 class="fw-bold">Student Profile Not Linked</h5>
+  <p class="text-muted mb-0">Your account is not linked to an active student record. Please contact the Examination Cell office.</p>
+</div>
+{% else %}
+<div class="hero-banner p-4 mb-4 shadow-sm">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="text-white-50 small text-uppercase fw-semibold">Examination Cell Portal</div>
+      <h2 class="fw-bold mb-1">Welcome, {{ student.full_name }}</h2>
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <span class="badge bg-white text-dark fw-semibold">{{ student.student_id }}</span>
+        <span class="badge bg-white bg-opacity-25 text-white">{{ student.course.name }}</span>
+        <span class="badge bg-white bg-opacity-25 text-white">{{ student.department }}</span>
+        <span class="badge bg-white bg-opacity-25 text-white">{{ student.semester.name }} &bull; Sec {{ student.section }}</span>
+      </div>
+    </div>
+    <a href="{% url 'chatbot:chat' %}" class="btn btn-light fw-semibold px-4 rounded-pill">
+      <i class="bi bi-robot text-primary me-2"></i>Ask Exam Assistant
+    </a>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="portal-card portal-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Next Examination</div>
+          {% if next_exam %}
+            <div class="fw-bold fs-6 mt-1">{{ next_exam.subject.name }}</div>
+            <div class="small text-primary">{{ next_exam.exam_date|date:"d M Y" }} &bull; {{ next_exam.start_time|time:"g:i A" }}</div>
+            <div class="small text-muted">Room {{ next_exam.room }}</div>
+          {% else %}
+            <div class="fw-semibold mt-1 text-muted">No upcoming exam</div>
+          {% endif %}
+        </div>
+        <span class="kpi-icon badge-soft-primary"><i class="bi bi-calendar2-event"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="portal-card portal-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Exam Fee Status</div>
+          <div class="fw-bold fs-4 mt-1">₹{{ fee_summary.total_pending }}</div>
+          <div class="small">
+            Pending &bull;
+            <span class="badge {% if fee_summary.total_pending == 0 %}badge-soft-success{% else %}badge-soft-warning{% endif %}">
+              {{ fee_summary.overall_status }}
+            </span>
+          </div>
+        </div>
+        <span class="kpi-icon badge-soft-warning"><i class="bi bi-credit-card"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="portal-card portal-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Published CGPA</div>
+          <div class="fw-bold fs-4 mt-1">{{ result_summary.cgpa }}</div>
+          <div class="small text-muted">
+            {{ result_summary.percentage }}% &bull; Backlogs: {{ result_summary.total_backlogs }}
+          </div>
+        </div>
+        <span class="kpi-icon badge-soft-success"><i class="bi bi-award"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="portal-card portal-card-hover p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="small text-muted fw-medium">Unread Notifications</div>
+          <div class="fw-bold fs-4 mt-1">{{ unread_count }}</div>
+          <a href="{% url 'notifications:list' %}" class="small text-decoration-none">View announcements &rarr;</a>
+        </div>
+        <span class="kpi-icon badge-soft-danger"><i class="bi bi-bell"></i></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="portal-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Upcoming Exams</h5>
+        <a href="{% url 'exams:timetable' %}" class="btn btn-sm btn-outline-primary">Full Timetable</a>
+      </div>
+      {% if upcoming_exams %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Subject</th><th>Date</th><th>Time</th><th>Room</th><th>Type</th></tr></thead>
+          <tbody>
+            {% for ex in upcoming_exams %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ ex.subject.name }}</div>
+                <small class="text-muted">{{ ex.subject.code }}</small>
+              </td>
+              <td>{{ ex.exam_date|date:"d M Y" }}</td>
+              <td>{{ ex.start_time|time:"g:i A" }}</td>
+              <td><span class="badge badge-soft-secondary">{{ ex.room }}</span></td>
+              <td><span class="badge badge-soft-primary">{{ ex.get_exam_type_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">No upcoming published exams for {{ student.semester.name }}.</p>
+      {% endif %}
+    </div>
+
+    <div class="portal-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-robot text-primary me-2"></i>Quick AI Exam Assistant</h5>
+        <a href="{% url 'chatbot:chat' %}" class="small text-decoration-none">Open full chat &rarr;</a>
+      </div>
+      <div id="dashQuickAnswer" class="p-3 rounded-3 bg-light border small text-muted mb-3">
+        Ask me anything about your upcoming exams, fee balance, published results, or official revaluation rules.
+      </div>
+      <form id="dashChatForm" class="d-flex gap-2">
+        {% csrf_token %}
+        <input type="text" id="dashChatInput" class="form-control" placeholder="e.g., When is my next exam?" required>
+        <button type="submit" class="btn btn-primary px-3"><i class="bi bi-send"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="portal-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-megaphone text-primary me-2"></i>Important Notifications</h5>
+        <a href="{% url 'notifications:list' %}" class="btn btn-sm btn-outline-primary">All</a>
+      </div>
+      {% if notifications %}
+      <div class="list-group list-group-flush">
+        {% for n in notifications %}
+        <a href="{% url 'notifications:detail' n.pk %}" class="list-group-item list-group-item-action px-0 py-2">
+          <div class="d-flex justify-content-between">
+            <span class="fw-semibold small">{{ n.title }}</span>
+            <span class="badge {% if n.is_important %}badge-soft-danger{% else %}badge-soft-info{% endif %}">{{ n.get_category_display }}</span>
+          </div>
+          <small class="text-muted">{{ n.published_date|date:"d M Y" }}</small>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No notifications right now.</p>
+      {% endif %}
+    </div>
+
+    <div class="portal-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-calendar3 text-primary me-2"></i>Academic Calendar</h5>
+        <a href="{% url 'calendar:list' %}" class="btn btn-sm btn-outline-primary">View Calendar</a>
+      </div>
+      {% if calendar_events %}
+      <div class="list-group list-group-flush">
+        {% for ev in calendar_events %}
+        <div class="list-group-item px-0 py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold small">{{ ev.title }}</span>
+            <span class="badge badge-soft-primary">{{ ev.start_date|date:"d M" }}</span>
+          </div>
+          <small class="text-muted">{{ ev.get_category_display }}</small>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No upcoming calendar events.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dashForm = document.getElementById("dashChatForm");
+if (dashForm) {
+  dashForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("dashChatInput");
+    const box = document.getElementById("dashQuickAnswer");
+    const msg = input.value.trim();
+    if (!msg) return;
+    box.innerHTML = '<span class="spinner-border spinner-border-sm text-primary me-2"></span>Checking official Examination Cell records...';
+    try {
+      const resp = await fetch("/api/chat/ask/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+        body: JSON.stringify({ message: msg })
+      });
+      const data = await resp.json();
+      if (resp.ok && data.message) {
+        box.innerHTML = formatBotMarkdown(data.message.content);
+        input.value = "";
+      } else {
+        box.textContent = "Unable to retrieve answer right now. Please open the full AI Assistant page.";
+      }
+    } catch (err) {
+      box.textContent = "Network error while contacting AI Exam Assistant.";
+    }
+  });
+}
+</script>
+{% endblock %}

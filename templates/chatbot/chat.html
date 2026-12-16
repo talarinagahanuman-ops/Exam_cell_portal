@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}AI Exam Assistant | {{ portal_name }}{% endblock %}
+{% block page_heading %}AI Examination Assistant{% endblock %}
+
+{% block content %}
+<div class="chat-shell shadow-sm">
+  <!-- Conversation Sidebar -->
+  <aside class="chat-history-pane p-3">
+    <form method="post" action="{% url 'chatbot:new' %}" class="mb-3">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary w-100 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>New Conversation
+      </button>
+    </form>
+
+    <div class="small text-uppercase text-muted fw-semibold mb-2">Previous Chats</div>
+    <div class="flex-grow-1 overflow-y-auto">
+      {% for conv in conversations %}
+      <div class="d-flex align-items-center justify-content-between rounded-3 px-2 py-2 mb-1 {% if conv.pk == active_conversation.pk %}bg-primary bg-opacity-10 border border-primary border-opacity-25{% else %}bg-white border{% endif %}">
+        <a href="?conversation={{ conv.pk }}" class="text-decoration-none text-dark small fw-medium text-truncate me-2 flex-grow-1">
+          <i class="bi bi-chat-left-text me-1 text-primary"></i>{{ conv.title }}
+        </a>
+        <form method="post" action="{% url 'chatbot:delete' conv.pk %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Delete conversation" data-confirm="Delete this conversation?">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{% url 'chatbot:clear' %}" class="mt-2 pt-2 border-top">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger btn-sm w-100" data-confirm="Clear all conversation history?">
+        <i class="bi bi-eraser me-1"></i>Clear History
+      </button>
+    </form>
+  </aside>
+
+  <!-- Main Thread -->
+  <section class="chat-thread-pane">
+    <div class="px-4 py-3 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h6 class="fw-bold mb-0"><i class="bi bi-robot text-primary me-2"></i>{{ active_conversation.title }}</h6>
+        <small class="text-muted">Grounded strictly in official Examination Cell database &amp; approved PDFs</small>
+      </div>
+      <span class="badge badge-soft-success"><i class="bi bi-shield-check me-1"></i>Anti-Hallucination Guard Active</span>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+      {% if not chat_messages %}
+      <div class="text-center py-4">
+        <div class="kpi-icon badge-soft-primary mx-auto mb-3 fs-3"><i class="bi bi-robot"></i></div>
+        <h5 class="fw-bold">How can I help with your exams today?</h5>
+        <p class="text-muted small mb-4">Ask about your timetable, examination fees, published results, academic calendar, or official guidelines.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill quick-prompt">When is my next exam?</button>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill quick-prompt">How much exam fee do I have to pay?</button>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill quick-prompt">Show my published results and CGPA</button>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill quick-prompt">What is the revaluation procedure?</button>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill quick-prompt">What documents are required for examination?</button>
+        </div>
+      </div>
+      {% endif %}
+
+      {% for msg in chat_messages %}
+      <div class="d-flex flex-column mb-3">
+        <div class="chat-bubble {% if msg.role == 'USER' %}chat-bubble-user{% else %}chat-bubble-assistant{% endif %}">
+          {% if msg.role == 'ASSISTANT' %}
+            <div class="assistant-markdown" data-raw="{{ msg.content|escape }}">{{ msg.content|linebreaksbr }}</div>
+            {% if msg.sources %}
+            <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1">
+              <span class="small text-muted me-1">Sources:</span>
+              {% for src in msg.sources %}
+                <span class="badge badge-soft-info">{{ src.label }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% else %}
+            {{ msg.content|linebreaksbr }}
+          {% endif %}
+        </div>
+        <small class="text-muted mt-1 {% if msg.role == 'USER' %}text-end{% endif %}" style="font-size:0.72rem;">
+          {{ msg.created_at|date:"d M, g:i A" }}
+        </small>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="p-3 border-top bg-light">
+      <form id="chatAskForm" method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="conversation_id" id="convIdInput" value="{{ active_conversation.pk }}">
+        <input type="text" name="message" id="chatInput" class="form-control" placeholder="Ask about exams, fees, results, notifications, or rules..." autocomplete="off" required>
+        <button type="submit" id="chatSendBtn" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-send-fill me-1"></i>Send
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const messagesPane = document.getElementById("chatMessages");
+if (messagesPane) {
+  messagesPane.scrollTop = messagesPane.scrollHeight;
+}
+document.querySelectorAll(".assistant-markdown").forEach((el) => {
+  const raw = el.getAttribute("data-raw");
+  if (raw) el.innerHTML = formatBotMarkdown(raw);
+});
+
+document.querySelectorAll(".quick-prompt").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById("chatInput");
+    input.value = btn.textContent.trim();
+    document.getElementById("chatAskForm").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+  });
+});
+
+const chatForm = document.getElementById("chatAskForm");
+if (chatForm) {
+  chatForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    const btn = document.getElementById("chatSendBtn");
+    const convId = document.getElementById("convIdInput").value;
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Append user bubble immediately
+    const userWrap = document.createElement("div");
+    userWrap.className = "d-flex flex-column mb-3";
+    userWrap.innerHTML = `<div class="chat-bubble chat-bubble-user"></div><small class="text-muted mt-1 text-end" style="font-size:0.72rem;">Just now</small>`;
+    userWrap.querySelector(".chat-bubble").textContent = text;
+    messagesPane.appendChild(userWrap);
+
+    const typingWrap = document.createElement("div");
+    typingWrap.className = "d-flex flex-column mb-3";
+    typingWrap.innerHTML = `<div class="chat-bubble chat-bubble-assistant"><span class="spinner-border spinner-border-sm text-primary me-2"></span>Querying official Examination Cell database &amp; documents...</div>`;
+    messagesPane.appendChild(typingWrap);
+    messagesPane.scrollTop = messagesPane.scrollHeight;
+
+    input.value = "";
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch("/api/chat/ask/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+        body: JSON.stringify({ conversation_id: Number(convId), message: text })
+      });
+      const data = await resp.json();
+      typingWrap.remove();
+      if (resp.ok && data.message) {
+        const botWrap = document.createElement("div");
+        botWrap.className = "d-flex flex-column mb-3";
+        let sourcesHtml = "";
+        if (data.message.sources && data.message.sources.length) {
+          sourcesHtml = `<div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1"><span class="small text-muted me-1">Sources:</span>` +
+            data.message.sources.map(s => `<span class="badge badge-soft-info">${s.label}</span>`).join("") +
+            `</div>`;
+        }
+        botWrap.innerHTML = `<div class="chat-bubble chat-bubble-assistant"><div>${formatBotMarkdown(data.message.content)}</div>${sourcesHtml}</div><small class="text-muted mt-1" style="font-size:0.72rem;">Just now</small>`;
+        messagesPane.appendChild(botWrap);
+        messagesPane.scrollTop = messagesPane.scrollHeight;
+      } else {
+        const errWrap = document.createElement("div");
+        errWrap.className = "alert alert-danger small";
+        errWrap.textContent = "Unable to get response. Please try again.";
+        messagesPane.appendChild(errWrap);
+      }
+    } catch (err) {
+      typingWrap.remove();
+      const errWrap = document.createElement("div");
+      errWrap.className = "alert alert-danger small";
+      errWrap.textContent = "Network error while contacting AI Exam Assistant.";
+      messagesPane.appendChild(errWrap);
+    } finally {
+      btn.disabled = false;
+      input.focus();
+    }
+  });
+}
+</script>
+{% endblock %}

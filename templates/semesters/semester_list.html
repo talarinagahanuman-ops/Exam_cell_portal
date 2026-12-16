@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Semesters | {{ portal_name }}{% endblock %}
+{% block page_heading %}Semester Management{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Academic Semesters</h5>
+    {% if user.is_admin_role %}<a href="{% url 'semesters:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Semester</a>{% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Number</th><th>Name</th><th>Academic Year</th><th>Start Date</th><th>End Date</th><th>Current</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in semesters %}
+        <tr>
+          <td>{{ s.number }}</td>
+          <td class="fw-semibold">{{ s.name }}</td>
+          <td>{{ s.academic_year }}</td>
+          <td>{{ s.start_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ s.end_date|date:"d M Y"|default:"—" }}</td>
+          <td>{% if s.is_current %}<span class="badge badge-soft-success">Current</span>{% else %}<span class="badge badge-soft-secondary">Standard</span>{% endif %}</td>
+          <td>{% if user.is_admin_role %}<a href="{% url 'semesters:edit' s.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

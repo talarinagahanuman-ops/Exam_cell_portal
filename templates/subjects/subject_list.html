@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Subjects | {{ portal_name }}{% endblock %}
+{% block page_heading %}Subject Management{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Subjects Catalog</h5>
+    <a href="{% url 'subjects:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Subject</a>
+  </div>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Subject code or name..."></div>
+    <div class="col-md-3">
+      <select name="course" class="form-select form-select-sm">
+        <option value="">All Courses</option>
+        {% for c in courses %}<option value="{{ c.id }}" {% if selected_course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if selected_semester == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-sm w-100">Filter</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Code</th><th>Name</th><th>Course</th><th>Semester</th><th>Credits</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for sub in page_obj %}
+        <tr>
+          <td class="fw-bold text-primary">{{ sub.code }}</td>
+          <td class="fw-semibold">{{ sub.name }}</td>
+          <td>{{ sub.course.code }}</td>
+          <td>{{ sub.semester.name }}</td>
+          <td>{{ sub.credits }}</td>
+          <td><span class="badge badge-soft-info">{{ sub.get_subject_type_display }}</span></td>
+          <td><span class="badge {% if sub.status == 'ACTIVE' %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{{ sub.get_status_display }}</span></td>
+          <td><a href="{% url 'subjects:edit' sub.pk %}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

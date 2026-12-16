@@ -1,0 +1,79 @@
+<div class="brand-box">
+  <a href="{% url 'core:dashboard_redirect' %}" class="text-decoration-none text-white d-flex align-items-center gap-2">
+    <span class="kpi-icon bg-primary bg-opacity-25 text-primary"><i class="bi bi-mortarboard-fill"></i></span>
+    <div>
+      <div class="fw-bold lh-sm">Exam Cell Portal</div>
+      <small class="text-secondary">Controller of Exams</small>
+    </div>
+  </a>
+</div>
+
+<div class="flex-grow-1 overflow-y-auto py-2">
+  <div class="nav-section-title">Overview</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'core:dashboard_redirect' %}">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'chatbot' and request.resolver_match.url_name == 'chat' %}active{% endif %}" href="{% url 'chatbot:chat' %}">
+      <i class="bi bi-robot"></i> AI Exam Assistant
+    </a>
+  </nav>
+
+  <div class="nav-section-title">Examinations & Academics</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.resolver_match.app_name == 'exams' %}active{% endif %}" href="{% url 'exams:timetable' %}">
+      <i class="bi bi-calendar2-week"></i> Exam Timetable
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'results' %}active{% endif %}" href="{% url 'results:list' %}">
+      <i class="bi bi-award"></i> Results
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'fees' %}active{% endif %}" href="{% url 'fees:list' %}">
+      <i class="bi bi-credit-card"></i> Examination Fees
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}" href="{% url 'notifications:list' %}">
+      <i class="bi bi-megaphone"></i> Notifications
+      {% if unread_notifications_count %}<span class="badge bg-danger ms-auto rounded-pill">{{ unread_notifications_count }}</span>{% endif %}
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'calendar' %}active{% endif %}" href="{% url 'calendar:list' %}">
+      <i class="bi bi-calendar3"></i> Academic Calendar
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}" href="{% url 'documents:list' %}">
+      <i class="bi bi-file-earmark-pdf"></i> Official Documents
+    </a>
+  </nav>
+
+  {% if user.is_exam_staff %}
+  <div class="nav-section-title">Administration</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.resolver_match.app_name == 'students' %}active{% endif %}" href="{% url 'students:list' %}">
+      <i class="bi bi-people"></i> Students
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'courses' %}active{% endif %}" href="{% url 'courses:list' %}">
+      <i class="bi bi-book"></i> Courses
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'semesters' %}active{% endif %}" href="{% url 'semesters:list' %}">
+      <i class="bi bi-layers"></i> Semesters
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'subjects' %}active{% endif %}" href="{% url 'subjects:list' %}">
+      <i class="bi bi-journal-code"></i> Subjects
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'knowledge' %}active{% endif %}" href="{% url 'chatbot:knowledge' %}">
+      <i class="bi bi-database-gear"></i> Chatbot Knowledge
+    </a>
+    {% if user.is_admin_role %}
+    <a class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}" href="{% url 'accounts:user_list' %}">
+      <i class="bi bi-person-badge"></i> Users & Roles
+    </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}" href="{% url 'audit:list' %}">
+      <i class="bi bi-shield-check"></i> Audit Logs
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'system_settings' %}active{% endif %}" href="{% url 'core:system_settings' %}">
+      <i class="bi bi-sliders"></i> System Settings
+    </a>
+    {% endif %}
+    <a class="nav-link" href="/api/docs/" target="_blank">
+      <i class="bi bi-braces"></i> REST API Docs
+    </a>
+  </nav>
+  {% endif %}
+</div>

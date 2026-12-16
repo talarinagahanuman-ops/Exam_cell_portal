@@ -1,0 +1,20 @@
+[Unit]
+Description=Student Examination Cell Portal Gunicorn Daemon
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/exam_cell_portal
+EnvironmentFile=/opt/exam_cell_portal/.env
+ExecStart=/opt/exam_cell_portal/.venv/bin/gunicorn \
+    --workers 4 \
+    --bind unix:/run/exam_cell_portal.sock \
+    --timeout 120 \
+    --access-logfile /var/log/exam_cell_portal/access.log \
+    --error-logfile /var/log/exam_cell_portal/error.log \
+    config.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

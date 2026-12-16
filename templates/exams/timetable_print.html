@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Printable Exam Timetable</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">Official Examination Timetable</h3>
+      <p class="text-muted mb-0">Office of the Controller of Examinations</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-primary d-print-none">Print Timetable</button>
+  </div>
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr><th>Exam ID</th><th>Subject</th><th>Course &amp; Semester</th><th>Date</th><th>Time</th><th>Room</th><th>Type</th></tr>
+    </thead>
+    <tbody>
+      {% for ex in exams %}
+      <tr>
+        <td>{{ ex.exam_id }}</td>
+        <td>{{ ex.subject.name }} ({{ ex.subject.code }})</td>
+        <td>{{ ex.course.code }} / {{ ex.semester.name }}</td>
+        <td>{{ ex.exam_date|date:"d M Y" }}</td>
+        <td>{{ ex.start_time|time:"g:i A" }} - {{ ex.end_time|time:"g:i A" }}</td>
+        <td>{{ ex.room }} ({{ ex.building }})</td>
+        <td>{{ ex.get_exam_type_display }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center">No examinations available.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

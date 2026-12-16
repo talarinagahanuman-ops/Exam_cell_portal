@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | {{ portal_name }}{% endblock %}
+{% block page_heading %}Examination Cell Administration{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Examination Cell Command Center</h3>
+    <p class="text-muted small mb-0">Operational overview, analytics, and quick administrative actions.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'students:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>Add Student</a>
+    <a href="{% url 'exams:create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Create Exam</a>
+    <a href="{% url 'results:create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-award me-1"></i>Add Result</a>
+    <a href="{% url 'notifications:create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-megaphone me-1"></i>Notify</a>
+    <a href="{% url 'calendar:create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-event me-1"></i>Calendar Event</a>
+    <a href="{% url 'documents:upload' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-upload me-1"></i>Upload Doc</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-4 col-xl-2">
+    <div class="portal-card p-3 h-100">
+      <div class="small text-muted">Active Students</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.total_students }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4 col-xl-2">
+    <div class="portal-card p-3 h-100">
+      <div class="small text-muted">Active Courses</div>
+      <div class="fs-3 fw-bold text-dark">{{ stats.total_courses }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4 col-xl-2">
+    <div class="portal-card p-3 h-100">
+      <div class="small text-muted">Upcoming Exams</div>
+      <div class="fs-3 fw-bold text-info">{{ stats.upcoming_exams }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4 col-xl-2">
+    <div class="portal-card p-3 h-100">
+      <div class="small text-muted">Published Results</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.published_results }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4 col-xl-2">
+    <div class="portal-card p-3 h-100">
+      <div class="small text-muted">Pending Fees</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.pending_fees_count }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4 col-xl-2">
+    <div class="portal-card p-3 h-100">
+      <div class="small text-muted">Unread Alerts</div>
+      <div class="fs-3 fw-bold text-danger">{{ stats.unread_notifications }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="portal-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Students by Course</h6>
+      <canvas id="chartStudentsCourse" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="portal-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Examinations by Type</h6>
+      <canvas id="chartExamsType" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="portal-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Published Result Breakdown</h6>
+      <canvas id="chartResults" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="portal-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Fee Collection Status</h6>
+      <canvas id="chartFees" height="190"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="portal-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0"><i class="bi bi-shield-check text-primary me-2"></i>Recent Audit Activity</h6>
+    {% if user.is_admin_role %}
+    <a href="{% url 'audit:list' %}" class="btn btn-sm btn-outline-primary">Full Audit Trail</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Object</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for log in recent_audits %}
+        <tr>
+          <td class="small text-muted">{{ log.timestamp|date:"d M Y H:i" }}</td>
+          <td class="fw-medium">{{ log.user.username|default:"System" }}</td>
+          <td><span class="badge badge-soft-primary">{{ log.action }}</span></td>
+          <td class="small">{{ log.object_type }}: {{ log.object_repr|truncatechars:45 }}</td>
+          <td class="small text-muted">{{ log.ip_address|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">No audit logs recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const chartsData = {{ charts_json|safe }};
+const palette = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6"];
+
+new Chart(document.getElementById("chartStudentsCourse"), {
+  type: "bar",
+  data: {
+    labels: chartsData.students_by_course.labels,
+    datasets: [{ label: "Students", data: chartsData.students_by_course.data, backgroundColor: "#2563eb", borderRadius: 6 }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById("chartExamsType"), {
+  type: "doughnut",
+  data: {
+    labels: chartsData.exams_by_type.labels,
+    datasets: [{ data: chartsData.exams_by_type.data, backgroundColor: palette }]
+  }
+});
+
+new Chart(document.getElementById("chartResults"), {
+  type: "pie",
+  data: {
+    labels: chartsData.results_breakdown.labels,
+    datasets: [{ data: chartsData.results_breakdown.data, backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#64748b"] }]
+  }
+});
+
+new Chart(document.getElementById("chartFees"), {
+  type: "doughnut",
+  data: {
+    labels: chartsData.fee_collection.labels,
+    datasets: [{ data: chartsData.fee_collection.data, backgroundColor: ["#10b981", "#f59e0b"] }]
+  }
+});
+</script>
+{% endblock %}

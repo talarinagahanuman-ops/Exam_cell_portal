@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Results | {{ portal_name }}{% endblock %}
+{% block page_heading %}Examination Results &amp; Transcript{% endblock %}
+
+{% block content %}
+{% if summary %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="portal-card p-3">
+      <div class="small text-muted">Total Marks</div>
+      <div class="fs-4 fw-bold">{{ summary.total_marks }} / {{ summary.max_marks }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="portal-card p-3">
+      <div class="small text-muted">Percentage</div>
+      <div class="fs-4 fw-bold text-primary">{{ summary.percentage }}%</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="portal-card p-3">
+      <div class="small text-muted">SGPA / CGPA</div>
+      <div class="fs-4 fw-bold text-success">{{ summary.sgpa }} / {{ summary.cgpa }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="portal-card p-3">
+      <div class="small text-muted">Backlogs</div>
+      <div class="fs-4 fw-bold {% if summary.total_backlogs %}text-danger{% else %}text-success{% endif %}">{{ summary.total_backlogs }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h5 class="fw-bold mb-0">Published Subject Grades — {{ student.student_id }}</h5>
+      <small class="text-muted">{{ student.full_name }} &bull; {{ student.course.name }}</small>
+    </div>
+    <form method="get" class="d-flex gap-2">
+      <select name="semester" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if selected_semester == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Semester</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Grade Point</th><th>Status</th><th>Published</th></tr></thead>
+      <tbody>
+        {% for r in summary.results %}
+        <tr>
+          <td>{{ r.semester.name }}</td>
+          <td><div class="fw-semibold">{{ r.subject.name }}</div><small class="text-muted">{{ r.subject.code }}</small></td>
+          <td>{{ r.marks }} / {{ r.maximum_marks }}</td>
+          <td><span class="badge badge-soft-primary fs-6">{{ r.grade }}</span></td>
+          <td>{{ r.grade_point }}</td>
+          <td>
+            <span class="badge {% if r.result_status == 'PASS' %}badge-soft-success{% else %}badge-soft-danger{% endif %}">
+              {{ r.get_result_status_display }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ r.published_date|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No published results available for this selection.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="portal-card p-4">
+  <p class="text-muted mb-0">No student result records available.</p>
+</div>
+{% endif %}
+{% endblock %}

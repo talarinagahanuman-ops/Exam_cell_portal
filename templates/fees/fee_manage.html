@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Fees | {{ portal_name }}{% endblock %}
+{% block page_heading %}Examination Fee Management{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h5 class="fw-bold mb-0">Student Examination Fees</h5>
+    <a href="{% url 'fees:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Assign Fee</a>
+  </div>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Student ID, name, transaction ID..."></div>
+    <div class="col-md-3">
+      <select name="semester" class="form-select form-select-sm">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if selected_semester == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for code, label in statuses %}<option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary btn-sm w-100">Filter</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Student</th><th>Semester</th><th>Type</th><th>Total</th><th>Paid</th><th>Pending</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for f in page_obj %}
+        <tr>
+          <td><div class="fw-semibold">{{ f.student.student_id }}</div><small class="text-muted">{{ f.student.full_name }}</small></td>
+          <td>{{ f.semester.name }}</td>
+          <td>{{ f.get_fee_type_display }}</td>
+          <td>₹{{ f.amount }}</td>
+          <td>₹{{ f.paid_amount }}</td>
+          <td>₹{{ f.pending_amount }}</td>
+          <td>{{ f.due_date|date:"d M Y" }}</td>
+          <td><span class="badge {% if f.payment_status == 'PAID' %}badge-soft-success{% elif f.payment_status == 'OVERDUE' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">{{ f.get_payment_status_display }}</span></td>
+          <td><a href="{% url 'fees:edit' f.pk %}" class="btn btn-sm btn-outline-primary">Update</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No fee records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}
