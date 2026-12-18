@@ -199,19 +199,13 @@ SPECTACULAR_SETTINGS = {
 # Email defaults
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "examcell@institution.edu")
-
-
-# Logging
-# Vercel uses a read-only filesystem, so use console logging there.
-# Local development continues to use rotating log files.
-
-IS_VERCEL = bool(
-    os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV")
-)
-
 LOGS_DIR = BASE_DIR / "logs"
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
-LOGGING_HANDLERS = ["console"]
+
+
+# Logging Configuration
+# Use console logging because Vercel has a read-only filesystem.
 
 LOGGING = {
     "version": 1,
@@ -236,34 +230,20 @@ LOGGING = {
     },
 
     "root": {
-        "handlers": LOGGING_HANDLERS,
+        "handlers": ["console"],
         "level": "INFO",
     },
 
     "loggers": {
         "django": {
-            "handlers": LOGGING_HANDLERS,
+            "handlers": ["console"],
             "level": "INFO",
             "propagate": False,
         },
         "apps": {
-            "handlers": LOGGING_HANDLERS,
+            "handlers": ["console"],
             "level": "INFO",
             "propagate": False,
         },
     },
 }
-
-# Enable file logging only outside Vercel.
-if not IS_VERCEL:
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
-
-    LOGGING["handlers"]["file"] = {
-        "class": "logging.handlers.RotatingFileHandler",
-        "filename": str(LOGS_DIR / "portal.log"),
-        "maxBytes": 5 * 1024 * 1024,
-        "backupCount": 5,
-        "formatter": "verbose",
-    }
-
-    LOGGING_HANDLERS.append("file")
