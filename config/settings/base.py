@@ -23,6 +23,9 @@ SECRET_KEY = os.environ.get(
     "django-insecure-dev-only-change-this-in-production-env-9f3a7b2c",
 )
 
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY must be configured.")
+
 DEBUG = env_bool("DEBUG", False)
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 

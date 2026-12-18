@@ -5,6 +5,8 @@ from .base import *  # noqa: F403, F401
 from .base import env_bool, env_list
 
 DEBUG = False
+if not os.environ.get("SECRET_KEY"):
+    raise ValueError("Production SECRET_KEY must be configured.")
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 
