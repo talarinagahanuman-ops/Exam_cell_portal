@@ -200,13 +200,23 @@ SPECTACULAR_SETTINGS = {
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "examcell@institution.edu")
 
+
 # Logging
+# Vercel uses a read-only filesystem, so use console logging there.
+# Local development continues to use rotating log files.
+
+IS_VERCEL = bool(
+    os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV")
+)
+
 LOGS_DIR = BASE_DIR / "logs"
-LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
+LOGGING_HANDLERS = ["console"]
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+
     "formatters": {
         "verbose": {
             "format": "[{asctime}] {levelname} {name} ({module}:{lineno}) {message}",
@@ -217,33 +227,43 @@ LOGGING = {
             "style": "{",
         },
     },
+
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "simple",
         },
-        "file": {
-            "class": "logging.handlers.RotatingFileHandler",
-            "filename": str(LOGS_DIR / "portal.log"),
-            "maxBytes": 5 * 1024 * 1024,
-            "backupCount": 5,
-            "formatter": "verbose",
-        },
     },
+
     "root": {
-        "handlers": ["console", "file"],
+        "handlers": LOGGING_HANDLERS,
         "level": "INFO",
     },
+
     "loggers": {
         "django": {
-            "handlers": ["console", "file"],
+            "handlers": LOGGING_HANDLERS,
             "level": "INFO",
             "propagate": False,
         },
         "apps": {
-            "handlers": ["console", "file"],
+            "handlers": LOGGING_HANDLERS,
             "level": "INFO",
             "propagate": False,
         },
     },
 }
+
+# Enable file logging only outside Vercel.
+if not IS_VERCEL:
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
+    LOGGING["handlers"]["file"] = {
+        "class": "logging.handlers.RotatingFileHandler",
+        "filename": str(LOGS_DIR / "portal.log"),
+        "maxBytes": 5 * 1024 * 1024,
+        "backupCount": 5,
+        "formatter": "verbose",
+    }
+
+    LOGGING_HANDLERS.append("file")
