@@ -199,9 +199,18 @@ SPECTACULAR_SETTINGS = {
 # Email defaults
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "examcell@institution.edu")
-LOGS_DIR = BASE_DIR / "logs"
-LOGS_DIR.mkdir(parents=True, exist_ok=True)
+ 
 
+# Logging directory configuration
+# Vercel has a read-only application filesystem.
+# Use /tmp for temporary files on Vercel.
+
+if os.environ.get("VERCEL") == "1":
+    LOGS_DIR = Path("/tmp/logs")
+else:
+    LOGS_DIR = BASE_DIR / "logs"
+
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # Logging Configuration
@@ -247,3 +256,5 @@ LOGGING = {
         },
     },
 }
+
+
