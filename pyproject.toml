@@ -13,7 +13,12 @@ dependencies = [
     "django-filter",
     "django-redis",
     "dj-database-url",
-    "python-dotenv"
+    "python-dotenv",
+    "numpy>=2.0.0",
+    "pillow>=10.4.0",
+    "pypdf>=5.0.0",
+    "reportlab>=4.2.5",
+    "requests>=2.32.3",
 ]
 
 [tool.pytest.ini_options]
