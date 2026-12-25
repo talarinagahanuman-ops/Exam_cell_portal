@@ -29,3 +29,8 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+# Temporary archives and duplicate files
+*.zip
+*.txt.txt
+.dockerignore.txt
+requirements/base text 1.txt

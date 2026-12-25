@@ -1,10 +1,11 @@
 from django.db.models import Q
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema, inline_serializer
 
 from api.serializers import (
     CalendarEventSerializer,
@@ -40,6 +41,7 @@ from apps.subjects.models import Subject
 
 class CurrentUserAPIView(APIView):
     permission_classes = [IsAuthenticated]
+    @extend_schema(responses=UserSerializer)
 
     def get(self, request):
         return Response(UserSerializer(request.user).data)
@@ -191,6 +193,20 @@ class ChatAskAPIView(APIView):
     permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "chatbot"
+
+    @extend_schema(
+        request=ChatAskSerializer,
+        responses={
+            200: inline_serializer(
+                name="ChatAskResponse",
+                fields={
+                    "conversation_id": serializers.IntegerField(),
+                    "conversation_title": serializers.CharField(),
+                    "message": ChatMessageSerializer(),
+                },
+            )
+        },
+    )
 
     def post(self, request):
         serializer = ChatAskSerializer(data=request.data)

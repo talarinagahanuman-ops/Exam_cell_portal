@@ -7,7 +7,15 @@ from .base import env_bool, env_list
 DEBUG = False
 if not os.environ.get("SECRET_KEY"):
     raise ValueError("Production SECRET_KEY must be configured.")
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost")
+ALLOWED_HOSTS = env_list(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1"
+)
+
+vercel_url = os.environ.get("VERCEL_URL")
+
+if vercel_url:
+    ALLOWED_HOSTS.append(vercel_url)
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
